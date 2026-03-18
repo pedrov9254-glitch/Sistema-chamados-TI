@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HelpDesk TI — Sistema de Chamados</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#f0f4f8;--bg2:#fff;--bgc:#fff;
+  --sidebar:#0f172a;--sbhov:#1e293b;--sbact:#2563eb;
+  --tx:#0f172a;--tx2:#475569;--txm:#94a3b8;--txs:#cbd5e1;
+  --acc:#2563eb;--acc2:#3b82f6;--acc-l:#eff6ff;
+  --green:#16a34a;--green-l:#dcfce7;
+  --red:#dc2626;--red-l:#fee2e2;
+  --yellow:#d97706;--yellow-l:#fef3c7;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --orange:#ea580c;--orange-l:#ffedd5;
+  --teal:#0d9488;--teal-l:#ccfbf1;
+  --rose:#e11d48;--rose-l:#ffe4e6;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --sh:rgba(15,23,42,.06);--shm:rgba(15,23,42,.12);--shl:rgba(15,23,42,.22);
+  --r:12px;--rs:8px;--rl:18px;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+[data-theme=dark]{
+  --bg:#020617;--bg2:#0f172a;--bgc:#1e293b;
+  --sidebar:#020617;--sbhov:#0f172a;
+  --tx:#e2e8f0;--tx2:#94a3b8;--txm:#475569;--txs:#334155;
+  --border:#1e293b;--border2:#334155;
+  --sh:rgba(0,0,0,.3);--shm:rgba(0,0,0,.5);--shl:rgba(0,0,0,.7);
+  --acc-l:#1e3a5f;--green-l:#14532d;--red-l:#7f1d1d;--yellow-l:#451a03;
+  --purple-l:#2e1065;--teal-l:#134e4a;--orange-l:#431407;--rose-l:#4c0519;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--tx);min-height:100vh;font-size:14px;line-height:1.6;transition:background .3s,color .3s}
+.screen{display:none}.screen.active{display:block}
+
+/* ===== LANDING ===== */
+.landing{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#020617 0%,#0f172a 40%,#1e3a5f 100%);padding:40px 20px;position:relative;overflow:hidden}
+.landing::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 70% 50%,rgba(37,99,235,.18) 0%,transparent 60%)}
+.landing-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:48px 48px}
+.landing-content{position:relative;z-index:1;text-align:center;max-width:620px}
+.landing-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(37,99,235,.2);border:1px solid rgba(37,99,235,.4);color:#93c5fd;padding:6px 16px;border-radius:99px;font-size:12px;font-weight:600;margin-bottom:24px;text-transform:uppercase;letter-spacing:.06em}
+.landing h1{font-size:clamp(32px,6vw,52px);font-weight:800;color:#fff;line-height:1.15;margin-bottom:16px}
+.landing h1 span{background:linear-gradient(135deg,#3b82f6,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.landing-sub{color:rgba(255,255,255,.55);font-size:16px;margin-bottom:48px;line-height:1.7}
+.landing-profiles{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.lp-card{background:rgba(255,255,255,.06);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.12);border-radius:var(--rl);padding:26px 28px;cursor:pointer;transition:.3s;min-width:180px;text-align:center;position:relative;overflow:hidden}
+.lp-card::before{content:'';position:absolute;inset:0;opacity:0;transition:.3s}
+.lp-card.admin::before{background:linear-gradient(135deg,rgba(220,38,38,.15),rgba(239,68,68,.05))}
+.lp-card.tecnico::before{background:linear-gradient(135deg,rgba(13,148,136,.15),rgba(20,184,166,.05))}
+.lp-card.solic::before{background:linear-gradient(135deg,rgba(37,99,235,.15),rgba(59,130,246,.05))}
+.lp-card:hover::before{opacity:1}
+.lp-card:hover{transform:translateY(-4px);box-shadow:0 24px 48px rgba(0,0,0,.4)}
+.lp-card:hover .lp-icon{transform:scale(1.1)}
+.lp-icon{font-size:38px;margin-bottom:12px;transition:.3s;display:block}
+.lp-card h3{color:#fff;font-size:15px;font-weight:700;margin-bottom:4px}
+.lp-card p{color:rgba(255,255,255,.5);font-size:12px;line-height:1.5}
+.lp-border-admin{border-color:rgba(220,38,38,.3)}
+.lp-border-tecnico{border-color:rgba(13,148,136,.3)}
+.lp-border-solic{border-color:rgba(37,99,235,.3)}
+.landing-corner{position:absolute;top:20px;right:20px;display:flex;align-items:center;gap:8px}
+
+/* ===== AUTH ===== */
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--bg)}
+.auth-wrap{display:flex;width:100%;max-width:900px;background:var(--bgc);border-radius:24px;overflow:hidden;box-shadow:0 32px 100px var(--shl);border:1px solid var(--border)}
+.auth-left{width:320px;padding:48px 36px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;flex-shrink:0}
+.auth-left.admin-bg{background:linear-gradient(145deg,#7f1d1d,#991b1b,#7f1d1d)}
+.auth-left.tecnico-bg{background:linear-gradient(145deg,#134e4a,#0f766e,#134e4a)}
+.auth-left.solic-bg{background:linear-gradient(145deg,#1e3a8a,#1d4ed8,#1e3a8a)}
+.auth-left::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='20' fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E")}
+.auth-left-icon{width:64px;height:64px;background:rgba(255,255,255,.15);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:20px}
+.auth-left h2{color:#fff;font-size:22px;font-weight:800;margin-bottom:8px;line-height:1.3;position:relative}
+.auth-left p{color:rgba(255,255,255,.6);font-size:13px;position:relative;line-height:1.6}
+.auth-right{flex:1;padding:44px 40px;background:var(--bg2)}
+.auth-right h3{font-size:20px;font-weight:700;margin-bottom:4px}
+.auth-right .sub{color:var(--txm);font-size:13px;margin-bottom:28px}
+@media(max-width:640px){.auth-left{display:none}.auth-wrap{max-width:440px}}
+
+/* ===== LAYOUT ===== */
+.app-layout{display:flex;min-height:100vh}
+.sidebar{width:252px;background:var(--sidebar);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;overflow-y:auto;box-shadow:4px 0 30px var(--shl);transition:.3s}
+.sb-brand{padding:20px 18px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:11px}
+.sb-logo{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.sb-logo.admin-col{background:linear-gradient(135deg,#dc2626,#ef4444)}
+.sb-logo.tecnico-col{background:linear-gradient(135deg,#0d9488,#14b8a6)}
+.sb-logo.solic-col{background:linear-gradient(135deg,#2563eb,#3b82f6)}
+.sb-brand-text h2{font-size:13px;color:#fff;font-weight:700}
+.sb-brand-text p{font-size:10px;color:var(--txm);margin-top:1px}
+.sb-user{padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.sb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;font-weight:700;flex-shrink:0}
+.sb-user-name{font-size:12.5px;color:#fff;font-weight:600}
+.sb-user-role{font-size:10.5px;color:var(--txm)}
+.sb-nav{flex:1;padding:10px 10px}
+.nav-lbl{font-size:9.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--txm);padding:12px 8px 4px;font-weight:700}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;color:var(--txs);cursor:pointer;transition:.18s;font-size:13px;margin-bottom:2px;border:none;background:none;width:100%;text-align:left;font-family:var(--font);font-weight:500;position:relative}
+.nav-btn:hover{background:var(--sbhov);color:#fff}
+.nav-btn.active{background:linear-gradient(135deg,var(--sbact),#1d4ed8);color:#fff;font-weight:600;box-shadow:0 4px 14px rgba(37,99,235,.3)}
+.nav-btn .ni{font-size:16px;min-width:20px;text-align:center}
+.nav-btn .nbadge{position:absolute;right:10px;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;min-width:18px;text-align:center}
+.sb-footer{padding:12px;border-top:1px solid rgba(255,255,255,.05)}
+.main{margin-left:252px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 2px 16px var(--sh)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.topbar-title{font-size:17px;font-weight:700}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.content{padding:22px 26px;flex:1}
+
+/* ===== CARDS ===== */
+.card{background:var(--bgc);border-radius:var(--r);border:1px solid var(--border);box-shadow:0 2px 12px var(--sh)}
+.card-hd{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:14.5px;font-weight:700}
+.card-body{padding:16px 18px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:var(--bgc);border-radius:var(--r);border:1px solid var(--border);padding:16px;position:relative;overflow:hidden;transition:.2s;cursor:default}
+.stat::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat.blue::before{background:linear-gradient(90deg,#2563eb,#3b82f6)}
+.stat.green::before{background:linear-gradient(90deg,#16a34a,#22c55e)}
+.stat.red::before{background:linear-gradient(90deg,#dc2626,#ef4444)}
+.stat.yellow::before{background:linear-gradient(90deg,#d97706,#f59e0b)}
+.stat.purple::before{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+.stat.teal::before{background:linear-gradient(90deg,#0d9488,#14b8a6)}
+.stat.orange::before{background:linear-gradient(90deg,#ea580c,#f97316)}
+.stat.rose::before{background:linear-gradient(90deg,#e11d48,#f43f5e)}
+.stat:hover{transform:translateY(-2px);box-shadow:0 8px 24px var(--shm)}
+.stat-ic{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px}
+.stat-ic.blue{background:var(--acc-l)}.stat-ic.green{background:var(--green-l)}.stat-ic.red{background:var(--red-l)}.stat-ic.yellow{background:var(--yellow-l)}.stat-ic.purple{background:var(--purple-l)}.stat-ic.teal{background:var(--teal-l)}.stat-ic.orange{background:var(--orange-l)}.stat-ic.rose{background:var(--rose-l)}
+.stat-val{font-size:28px;font-weight:800;line-height:1}
+.stat-lbl{font-size:11.5px;color:var(--tx2);margin-top:4px;font-weight:500}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-pend{background:var(--yellow-l);color:var(--yellow)}
+.b-and{background:var(--acc-l);color:var(--acc)}
+.b-fin{background:var(--green-l);color:var(--green)}
+.b-canc{background:var(--red-l);color:var(--red)}
+.b-sep{background:var(--purple-l);color:var(--purple)}
+.b-rota{background:var(--orange-l);color:var(--orange)}
+.b-ent{background:var(--teal-l);color:var(--teal)}
+.b-urg{background:var(--rose-l);color:var(--rose)}
+.b-alta{background:var(--red-l);color:var(--red)}
+.b-media{background:var(--yellow-l);color:var(--yellow)}
+.b-baixa{background:var(--green-l);color:var(--green)}
+.prio-chip{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:700}
+
+/* ===== TABLES ===== */
+.tw{overflow-x:auto;border-radius:var(--rs)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:var(--bg);border-bottom:2px solid var(--border)}
+thead th{text-align:left;padding:9px 13px;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--txm);font-weight:700}
+tbody tr{border-bottom:1px solid var(--border);transition:.12s}
+tbody tr:hover{background:var(--bg)}
+tbody td{padding:10px 13px;vertical-align:middle}
+.urgent-row{border-left:3px solid var(--rose)!important}
+
+/* ===== FORMS ===== */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:13px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg label{font-size:11.5px;font-weight:600;color:var(--tx2);text-transform:uppercase;letter-spacing:.06em}
+.fc{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--rs);padding:9px 12px;font-size:13.5px;color:var(--tx);font-family:var(--font);transition:.2s;outline:none;width:100%}
+.fc:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(37,99,235,.1);background:var(--bg2)}
+textarea.fc{resize:vertical;min-height:84px}
+.fc-readonly{background:var(--bg);cursor:default;color:var(--tx2)}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 16px;border-radius:var(--rs);font-size:13px;font-weight:600;font-family:var(--font);cursor:pointer;border:none;transition:.2s;white-space:nowrap;text-decoration:none}
+.btn-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.28)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.42)}
+.btn-success{background:var(--green-l);color:var(--green);border:1px solid rgba(22,163,74,.2)}
+.btn-success:hover{background:#bbf7d0}
+.btn-danger{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)}
+.btn-danger:hover{background:#fecaca}
+.btn-warn{background:var(--yellow-l);color:var(--yellow);border:1px solid rgba(217,119,6,.2)}
+.btn-warn:hover{background:#fde68a}
+.btn-purple{background:var(--purple-l);color:var(--purple);border:1px solid rgba(124,58,237,.2)}
+.btn-ghost{background:var(--bg);color:var(--tx2);border:1.5px solid var(--border)}
+.btn-ghost:hover{background:var(--border);color:var(--tx)}
+.btn-teal{background:var(--teal-l);color:var(--teal);border:1px solid rgba(13,148,136,.2)}
+.btn-teal:hover{background:#99f6e4}
+.btn-sm{padding:5px 11px;font-size:11.5px}
+.btn-xs{padding:3px 9px;font-size:11px}
+.w100{width:100%}
+
+/* ===== MODAL ===== */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.25s;padding:16px}
+.ov.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border-radius:var(--rl);box-shadow:0 32px 100px var(--shl);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;transform:translateY(14px) scale(.97);transition:.25s;border:1px solid var(--border)}
+.ov.open .modal{transform:none}
+.modal-hd{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700}
+.modal-x{background:var(--bg);border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:15px;color:var(--tx2);display:flex;align-items:center;justify-content:center;transition:.2s}
+.modal-x:hover{background:var(--border)}
+.modal-body{padding:16px 20px 20px}
+
+/* ===== ALERTS ===== */
+.alert{padding:11px 14px;border-radius:var(--rs);font-size:13px;font-weight:500;margin-bottom:13px;display:flex;align-items:flex-start;gap:8px}
+.alert-e{background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)}
+.alert-s{background:var(--green-l);color:var(--green);border:1px solid rgba(22,163,74,.2)}
+.alert-i{background:var(--acc-l);color:var(--acc);border:1px solid rgba(37,99,235,.2)}
+.alert-w{background:var(--yellow-l);color:var(--yellow);border:1px solid rgba(217,119,6,.2)}
+
+/* ===== PROTOCOL TAG ===== */
+.proto{font-family:monospace;font-size:12px;font-weight:700;background:var(--bg);border:1px solid var(--border);padding:2px 8px;border-radius:6px;color:var(--tx2)}
+.proto.ch{color:var(--acc);background:var(--acc-l);border-color:rgba(37,99,235,.2)}
+.proto.nb{color:var(--teal);background:var(--teal-l);border-color:rgba(13,148,136,.2)}
+
+/* ===== MISC ===== */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.sec-title{font-size:19px;font-weight:800}
+.empty{text-align:center;padding:44px 20px;color:var(--txm)}
+.empty .ei{font-size:42px;margin-bottom:10px;opacity:.5}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:600;background:var(--bg);color:var(--tx2);border:1px solid var(--border)}
+.mt2{margin-top:8px}.mt3{margin-top:12px}.mt4{margin-top:16px}
+.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}
+.bold{font-weight:700}.sm{font-size:12.5px}.txm{color:var(--txm)}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap2{gap:8px}.gap3{gap:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tag-urgente{background:var(--rose-l);color:var(--rose);border:1px solid rgba(225,29,72,.2);padding:2px 8px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* THEME TOGGLE */
+.tog-wrap{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--txm)}
+.tog{width:40px;height:21px;background:var(--border);border-radius:99px;border:none;cursor:pointer;position:relative;transition:.25s;outline:none}
+.tog.on{background:var(--acc)}
+.tog::after{content:'';position:absolute;top:2px;left:2px;width:17px;height:17px;background:#fff;border-radius:50%;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.tog.on::after{transform:translateX(19px)}
+
+/* MINI BAR CHART */
+.mini-chart{display:flex;align-items:flex-end;gap:5px;height:72px;padding:4px 0}
+.mc-bar{flex:1;border-radius:4px 4px 0 0;min-height:4px;transition:.5s;cursor:default;position:relative}
+.mc-bar:hover::after{content:attr(data-v);position:absolute;top:-20px;left:50%;transform:translateX(-50%);background:var(--tx);color:var(--bg2);font-size:10px;padding:2px 5px;border-radius:4px;white-space:nowrap;font-weight:600}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding-bottom:14px;position:relative}
+.tl-item:not(:last-child)::after{content:'';position:absolute;left:14px;top:30px;bottom:0;width:2px;background:var(--border)}
+.tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;z-index:1;border:2px solid var(--border);background:var(--bgc)}
+.tl-body{flex:1;padding-top:2px}
+.tl-title{font-size:13px;font-weight:600}
+.tl-sub{font-size:11.5px;color:var(--txm);margin-top:2px}
+
+/* NOTEBOOK STATUS PROGRESS */
+.nb-progress{display:flex;align-items:center;gap:0;margin:8px 0}
+.nb-step{flex:1;text-align:center;font-size:10px;font-weight:600;padding:6px 4px;background:var(--bg);border:1px solid var(--border);color:var(--txm);transition:.2s}
+.nb-step:first-child{border-radius:8px 0 0 8px}
+.nb-step:last-child{border-radius:0 8px 8px 0}
+.nb-step.done{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nb-step.current{background:var(--acc-l);color:var(--acc);border-color:var(--acc)}
+
+@media print{.sidebar,.topbar,.btn,.tog-wrap{display:none!important}.main{margin:0!important}}
+@media(max-width:900px){.sidebar{width:56px}.sb-brand-text,.sb-user-name,.sb-user-role,.nav-btn span:not(.ni),.nav-lbl,.nbadge{display:none}.main{margin-left:56px}.nav-btn{justify-content:center;padding:10px}.sb-brand{justify-content:center}.sb-user{justify-content:center}}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.stats-grid{grid-template-columns:1fr 1fr}.form-grid{grid-template-columns:1fr}.content{padding:14px 16px}.auth-left{display:none}.auth-wrap{border-radius:16px}}
+</style>
+</head>
+<body>
+
+<!-- ===== LANDING ===== -->
+<div id="sc-landing" class="screen active">
+<div class="landing">
+  <div class="landing-grid"></div>
+  <div class="landing-corner">
+    <div class="tog-wrap"><span>☀️</span><button class="tog" id="tog-land" onclick="toggleTheme()"></button><span>🌙</span></div>
+  </div>
+  <div class="landing-content">
+    <div class="landing-badge">🖥️ Sistema Interno · SENAC</div>
+    <h1>HelpDesk <span>TI</span><br>Chamados Internos</h1>
+    <p class="landing-sub">Plataforma centralizada para abertura e acompanhamento de chamados de TI e solicitações de notebooks em sala de aula.</p>
+    <div class="landing-profiles">
+      <div class="lp-card admin lp-border-admin" onclick="showLogin('admin')">
+        <span class="lp-icon">🛡️</span>
+        <h3>Administrador</h3>
+        <p>Gestão geral de usuários,<br>chamados e relatórios</p>
+      </div>
+      <div class="lp-card tecnico lp-border-tecnico" onclick="showLogin('tecnico')">
+        <span class="lp-icon">🔧</span>
+        <h3>Técnico de TI</h3>
+        <p>Atender chamados e<br>gerenciar entregas</p>
+      </div>
+      <div class="lp-card solic lp-border-solic" onclick="showLogin('solic')">
+        <span class="lp-icon">💼</span>
+        <h3>Solicitante</h3>
+        <p>Abrir chamados e solicitar<br>notebooks para a sala</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div id="sc-login" class="screen">
+<div class="auth-page">
+  <div class="auth-wrap">
+    <div class="auth-left" id="login-left">
+      <div class="auth-left-icon" id="login-icon">🖥️</div>
+      <h2 id="login-left-title">Acesso ao Sistema</h2>
+      <p id="login-left-sub">Entre com suas credenciais para acessar sua área.</p>
+    </div>
+    <div class="auth-right">
+      <h3 id="login-title">Entrar no Sistema</h3>
+      <p class="sub" id="login-sub">Informe suas credenciais de acesso</p>
+      <div id="login-err" class="alert alert-e" style="display:none"></div>
+      <div id="login-info" class="alert alert-i mb4" style="display:none"></div>
+      <div class="fg mb4"><label>Usuário / E-mail *</label><input type="text" id="lg-user" class="fc" placeholder="Digite seu usuário" autocomplete="username"/></div>
+      <div class="fg" style="margin-bottom:22px"><label>Senha *</label><input type="password" id="lg-senha" class="fc" placeholder="Digite sua senha"/></div>
+      <button class="btn btn-primary w100" style="padding:12px" id="login-btn" onclick="doLogin()">Entrar →</button>
+      <div class="divider"></div>
+      <button class="btn btn-ghost w100" onclick="show('sc-landing')">← Voltar à tela inicial</button>
+      <div class="tog-wrap mt3" style="justify-content:center"><span>☀️</span><button class="tog" id="tog-login" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PAINEL SOLICITANTE ===== -->
+<div id="sc-solic" class="screen">
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo solic-col">💼</div>
+      <div class="sb-brand-text"><h2>HelpDesk TI</h2><p>Solicitante</p></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" style="background:linear-gradient(135deg,#2563eb,#3b82f6)" id="sl-av">S</div>
+      <div><div class="sb-user-name" id="sl-sbname">Solicitante</div><div class="sb-user-role">Solicitante</div></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-btn active" id="sl-nav-dash" onclick="slGoTo('dash')"><span class="ni">🏠</span><span>Início</span></button>
+      <div class="nav-lbl">Chamados</div>
+      <button class="nav-btn" id="sl-nav-novo" onclick="slGoTo('novo')"><span class="ni">➕</span><span>Abrir Chamado</span></button>
+      <button class="nav-btn" id="sl-nav-meus" onclick="slGoTo('meus')"><span class="ni">📋</span><span>Meus Chamados</span></button>
+      <div class="nav-lbl">Notebooks</div>
+      <button class="nav-btn" id="sl-nav-nb" onclick="slGoTo('nb')"><span class="ni">💻</span><span>Solicitar Notebook</span></button>
+      <button class="nav-btn" id="sl-nav-nblst" onclick="slGoTo('nblst')"><span class="ni">📦</span><span>Minhas Solicitações</span></button>
+    </nav>
+    <div class="sb-footer">
+      <button class="btn btn-ghost w100 mb3" style="font-size:12px;padding:7px" onclick="logout()">🚪 Sair</button>
+      <div class="tog-wrap" style="justify-content:center"><span>☀️</span><button class="tog" id="tog-sl" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><div class="topbar-title" id="sl-title">Início</div></div>
+      <div class="topbar-right" id="sl-topbar-right"></div>
+    </div>
+    <div class="content" id="sl-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PAINEL TÉCNICO ===== -->
+<div id="sc-tec" class="screen">
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo tecnico-col">🔧</div>
+      <div class="sb-brand-text"><h2>HelpDesk TI</h2><p>Técnico</p></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" style="background:linear-gradient(135deg,#0d9488,#14b8a6)" id="tec-av">T</div>
+      <div><div class="sb-user-name" id="tec-sbname">Técnico</div><div class="sb-user-role">Técnico de TI</div></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-btn active" id="tec-nav-dash" onclick="tecGoTo('dash')"><span class="ni">📊</span><span>Dashboard</span></button>
+      <div class="nav-lbl">Chamados</div>
+      <button class="nav-btn" id="tec-nav-atrib" onclick="tecGoTo('atrib')"><span class="ni">📋</span><span>Chamados Atribuídos</span><span class="nbadge" id="tec-badge-ch"></span></button>
+      <button class="nav-btn" id="tec-nav-todos" onclick="tecGoTo('todos')"><span class="ni">🗂️</span><span>Todos os Chamados</span></button>
+      <div class="nav-lbl">Notebooks</div>
+      <button class="nav-btn" id="tec-nav-nb" onclick="tecGoTo('nb')"><span class="ni">💻</span><span>Solicitações Notebook</span><span class="nbadge" id="tec-badge-nb"></span></button>
+    </nav>
+    <div class="sb-footer">
+      <button class="btn btn-ghost w100 mb3" style="font-size:12px;padding:7px" onclick="logout()">🚪 Sair</button>
+      <div class="tog-wrap" style="justify-content:center"><span>☀️</span><button class="tog" id="tog-tec" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><div class="topbar-title" id="tec-title">Dashboard</div></div>
+      <div class="topbar-right" id="tec-topbar-right"></div>
+    </div>
+    <div class="content" id="tec-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== PAINEL ADMIN ===== -->
+<div id="sc-admin" class="screen">
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <div class="sb-logo admin-col">🛡️</div>
+      <div class="sb-brand-text"><h2>HelpDesk TI</h2><p>Administrador</p></div>
+    </div>
+    <div class="sb-user">
+      <div class="sb-av" style="background:linear-gradient(135deg,#dc2626,#ef4444)">A</div>
+      <div><div class="sb-user-name">Administrador</div><div class="sb-user-role">Admin do Sistema</div></div>
+    </div>
+    <nav class="sb-nav">
+      <button class="nav-btn active" id="adm-nav-dash" onclick="admGoTo('dash')"><span class="ni">📊</span><span>Dashboard</span></button>
+      <div class="nav-lbl">Usuários</div>
+      <button class="nav-btn" id="adm-nav-solic" onclick="admGoTo('solic')"><span class="ni">💼</span><span>Solicitantes</span></button>
+      <button class="nav-btn" id="adm-nav-tec" onclick="admGoTo('tec')"><span class="ni">🔧</span><span>Técnicos</span></button>
+      <div class="nav-lbl">Chamados</div>
+      <button class="nav-btn" id="adm-nav-cham" onclick="admGoTo('cham')"><span class="ni">📋</span><span>Todos os Chamados</span></button>
+      <button class="nav-btn" id="adm-nav-nb" onclick="admGoTo('nb')"><span class="ni">💻</span><span>Solicitações Notebook</span></button>
+    </nav>
+    <div class="sb-footer">
+      <button class="btn btn-ghost w100 mb3" style="font-size:12px;padding:7px" onclick="logout()">🚪 Sair</button>
+      <div class="tog-wrap" style="justify-content:center"><span>☀️</span><button class="tog" id="tog-adm" onclick="toggleTheme()"></button><span>🌙</span></div>
+    </div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left"><div class="topbar-title" id="adm-title">Dashboard</div></div>
+      <div class="topbar-right" id="adm-topbar-right"></div>
+    </div>
+    <div class="content" id="adm-content"></div>
+  </div>
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="ov" id="modal-ov" onclick="maybeClose(event)">
+  <div class="modal" id="modal-box">
+    <div class="modal-hd">
+      <div class="modal-title" id="modal-title"></div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+'use strict';
+// ================================================================
+// STORAGE
+// ================================================================
+const DB = {
+  get theme(){ return localStorage.getItem('hd_theme')||'light' },
+  set theme(v){ localStorage.setItem('hd_theme',v) },
+  _g(k){ try{ return JSON.parse(localStorage.getItem(k))||[] }catch{ return [] } },
+  _s(k,v){ localStorage.setItem(k,JSON.stringify(v)) },
+  get users(){ return this._g('hd_users') }, set users(v){ this._s('hd_users',v) },
+  get chamados(){ return this._g('hd_cham') }, set chamados(v){ this._s('hd_cham',v) },
+  get notebooks(){ return this._g('hd_nb') }, set notebooks(v){ this._s('hd_nb',v) },
+  get protoCount(){ return Number(localStorage.getItem('hd_proto')||0) },
+  set protoCount(v){ localStorage.setItem('hd_proto',v) },
+  get nbCount(){ return Number(localStorage.getItem('hd_nbcount')||0) },
+  set nbCount(v){ localStorage.setItem('hd_nbcount',v) },
+};
+
+// ================================================================
+// UTILS
+// ================================================================
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2) }
+function now(){ return new Date().toISOString() }
+function today(){ return new Date().toISOString().split('T')[0] }
+function fdate(d){ if(!d) return '—'; const dt=new Date(d); return dt.toLocaleDateString('pt-BR') }
+function fdthr(d){ if(!d) return '—'; const dt=new Date(d); return dt.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}) }
+function genProto(type){
+  if(type==='nb'){ DB.nbCount=DB.nbCount+1; return 'NB'+String(DB.nbCount).padStart(3,'0'); }
+  DB.protoCount=DB.protoCount+1; return 'CH'+String(DB.protoCount).padStart(3,'0');
+}
+function toast(msg,type='ok'){
+  const t=document.createElement('div');
+  t.className='badge'; t.style.cssText=`position:fixed;bottom:22px;right:22px;z-index:9999;padding:11px 16px;font-size:13px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.2);animation:pulse .3s;pointer-events:none;max-width:300px`;
+  if(type==='ok') t.style.cssText+=';background:var(--green-l);color:var(--green);border:1px solid rgba(22,163,74,.2)';
+  else if(type==='err') t.style.cssText+=';background:var(--red-l);color:var(--red);border:1px solid rgba(220,38,38,.2)';
+  else t.style.cssText+=';background:var(--acc-l);color:var(--acc);border:1px solid rgba(37,99,235,.2)';
+  t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),3500);
+}
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.className='screen'); document.getElementById(id).className='screen active'; }
+function openModal(title,body){ document.getElementById('modal-title').textContent=title; document.getElementById('modal-body').innerHTML=body; document.getElementById('modal-ov').className='ov open'; }
+function closeModal(){ document.getElementById('modal-ov').className='ov'; }
+function maybeClose(e){ if(e.target===document.getElementById('modal-ov')) closeModal(); }
+function el(id){ return document.getElementById(id) }
+function val(id){ return (el(id)||{}).value||'' }
+function setNav(prefix,pg){ document.querySelectorAll(`[id^="${prefix}-nav-"]`).forEach(b=>b.classList.remove('active')); el(`${prefix}-nav-${pg}`)?.classList.add('active'); }
+function emptyState(icon,msg,btn=''){ return `<div class="empty"><div class="ei">${icon}</div><p style="font-size:14px">${msg}</p>${btn}</div>`; }
+
+// PRIORITY BADGE
+function prioBadge(p){
+  if(p==='urgente') return `<span class="badge b-urg">🔴 Urgente</span>`;
+  if(p==='alta') return `<span class="badge b-alta">🟠 Alta</span>`;
+  if(p==='media') return `<span class="badge b-media">🟡 Média</span>`;
+  return `<span class="badge b-baixa">🟢 Baixa</span>`;
+}
+// STATUS BADGE CHAMADO
+function sbCham(s){
+  if(s==='pendente') return `<span class="badge b-pend">⏳ Pendente</span>`;
+  if(s==='andamento') return `<span class="badge b-and">⚙️ Em andamento</span>`;
+  if(s==='finalizado') return `<span class="badge b-fin">✅ Finalizado</span>`;
+  return `<span class="badge b-canc">❌ Cancelado</span>`;
+}
+// STATUS BADGE NOTEBOOK
+function sbNb(s){
+  const map={pendente:'⏳ Pendente',separacao:'📦 Em Separação',rota:'🚚 Em Rota',entregue:'✅ Entregue',cancelado:'❌ Cancelado'};
+  const cls={pendente:'b-pend',separacao:'b-sep',rota:'b-rota',entregue:'b-ent',cancelado:'b-canc'};
+  return `<span class="badge ${cls[s]||'b-pend'}">${map[s]||s}</span>`;
+}
+
+// ================================================================
+// THEME
+// ================================================================
+function applyTheme(){ document.documentElement.setAttribute('data-theme',DB.theme); document.querySelectorAll('.tog').forEach(t=>t.className='tog'+(DB.theme==='dark'?' on':'')); }
+function toggleTheme(){ DB.theme=DB.theme==='dark'?'light':'dark'; applyTheme(); }
+
+// ================================================================
+// SEED DATA
+// ================================================================
+function seedData(){
+  if(DB.users.length>0) return;
+  DB.users=[
+    {id:uid(),tipo:'admin',user:'admin',senha:'admin123',nome:'Administrador'},
+    {id:uid(),tipo:'tecnico',user:'tecnico1',senha:'tec123',nome:'João Técnico',setor:'TI'},
+    {id:uid(),tipo:'tecnico',user:'tecnico2',senha:'tec456',nome:'Maria Técnica',setor:'TI'},
+    {id:uid(),tipo:'solic',user:'prof1',senha:'prof123',nome:'Ana Professora',setor:'Sala 101'},
+    {id:uid(),tipo:'solic',user:'prof2',senha:'prof456',nome:'Carlos Professor',setor:'Coord.'},
+    {id:uid(),tipo:'solic',user:'coord',senha:'coord123',nome:'Sandra Coord.',setor:'Coordenação'},
+  ];
+  const tec1=DB.users.find(u=>u.user==='tecnico1');
+  const tec2=DB.users.find(u=>u.user==='tecnico2');
+  const prof1=DB.users.find(u=>u.user==='prof1');
+  const prof2=DB.users.find(u=>u.user==='prof2');
+  DB.chamados=[
+    {id:uid(),proto:'CH001',titulo:'Internet não funciona na sala 205',desc:'Sala sem acesso à internet desde segunda-feira',cat:'Internet',prio:'alta',setor:'Sala 205',solicitanteId:prof1.id,solicitante:prof1.nome,tecnicoId:tec1.id,tecnico:tec1.nome,status:'andamento',obs:'Verificando roteador. Cabos OK.',criadoEm:now(),atualizadoEm:now()},
+    {id:uid(),proto:'CH002',titulo:'Computador não liga — Lab A',desc:'PC da mesa 5 do Lab A não inicializa',cat:'Computador não liga',prio:'media',setor:'Lab A',solicitanteId:prof2.id,solicitante:prof2.nome,tecnicoId:tec1.id,tecnico:tec1.nome,status:'pendente',obs:'',criadoEm:now(),atualizadoEm:now()},
+    {id:uid(),proto:'CH003',titulo:'Impressora da secretaria com erro',desc:'Impressora HP OfficeJet exibindo erro de papel',cat:'Impressora',prio:'urgente',setor:'Secretaria',solicitanteId:prof1.id,solicitante:prof1.nome,tecnicoId:tec2.id,tecnico:tec2.nome,status:'pendente',obs:'',criadoEm:now(),atualizadoEm:now()},
+    {id:uid(),proto:'CH004',titulo:'Projetor sem imagem — Sala 102',desc:'Projetor liga mas não projeta imagem',cat:'Projetor',prio:'alta',setor:'Sala 102',solicitanteId:prof2.id,solicitante:prof2.nome,tecnicoId:null,tecnico:null,status:'pendente',obs:'',criadoEm:now(),atualizadoEm:now()},
+    {id:uid(),proto:'CH005',titulo:'Troca de senha do sistema acadêmico',desc:'Aluno esqueceu senha e precisa resetar',cat:'Acesso/login',prio:'baixa',setor:'TI',solicitanteId:prof1.id,solicitante:prof1.nome,tecnicoId:tec2.id,tecnico:tec2.nome,status:'finalizado',obs:'Senha resetada com sucesso.',criadoEm:now(),atualizadoEm:now()},
+  ];
+  DB.protoCount=5;
+  DB.notebooks=[
+    {id:uid(),proto:'NB001',solicitanteId:prof1.id,solicitante:prof1.nome,sala:'Sala 103',turma:'TI-2024A',data:today(),horario:'08:00',qtd:30,obs:'Aula prática de programação',status:'entregue',criadoEm:now(),entregueEm:now()},
+    {id:uid(),proto:'NB002',solicitanteId:prof2.id,solicitante:prof2.nome,sala:'Sala 205',turma:'ADM-2024B',data:today(),horario:'10:00',qtd:15,obs:'',status:'rota',criadoEm:now()},
+    {id:uid(),proto:'NB003',solicitanteId:prof1.id,solicitante:prof1.nome,sala:'Lab B',turma:'TI-2024B',data:today(),horario:'14:00',qtd:25,obs:'Trazer carregadores',status:'pendente',criadoEm:now()},
+  ];
+  DB.nbCount=3;
+}
+
+// ================================================================
+// LOGIN
+// ================================================================
+let currentUser=null;
+let loginPerfil='';
+
+function showLogin(perfil){
+  loginPerfil=perfil;
+  const cfg={
+    admin:{icon:'🛡️',bg:'admin-bg',title:'Acesso do Administrador',sub:'Gerencie todo o sistema de chamados',btn:'Entrar como Admin →',info:'Usuário: admin | Senha: admin123'},
+    tecnico:{icon:'🔧',bg:'tecnico-bg',title:'Acesso do Técnico',sub:'Visualize e gerencie seus chamados atribuídos',btn:'Entrar como Técnico →',info:'Técnico 1: tecnico1 / tec123 | Técnico 2: tecnico2 / tec456'},
+    solic:{icon:'💼',bg:'solic-bg',title:'Acesso do Solicitante',sub:'Abra chamados e acompanhe o atendimento',btn:'Entrar como Solicitante →',info:'Prof: prof1 / prof123 | Coord: coord / coord123'},
+  };
+  const c=cfg[perfil];
+  el('login-left').className='auth-left '+c.bg;
+  el('login-icon').textContent=c.icon;
+  el('login-left-title').textContent=c.title;
+  el('login-left-sub').textContent=c.sub;
+  el('login-title').textContent=c.title;
+  el('login-sub').textContent='Informe suas credenciais de acesso';
+  el('login-btn').textContent=c.btn;
+  el('login-info').style.display='flex'; el('login-info').innerHTML='🔐 '+c.info;
+  el('login-err').style.display='none';
+  el('lg-user').value=''; el('lg-senha').value='';
+  show('sc-login');
+}
+
+function doLogin(){
+  const user=val('lg-user').trim(), senha=val('lg-senha').trim();
+  const err=el('login-err'); err.style.display='none';
+  if(!user||!senha){ err.style.display='flex'; err.textContent='⚠️ Preencha usuário e senha.'; return; }
+  const u=DB.users.find(x=>x.user===user&&x.senha===senha&&x.tipo===loginPerfil);
+  if(!u){ err.style.display='flex'; err.textContent='❌ Credenciais incorretas para este perfil.'; return; }
+  currentUser=u;
+  if(u.tipo==='admin'){ show('sc-admin'); admGoTo('dash'); }
+  else if(u.tipo==='tecnico'){
+    el('tec-av').textContent=u.nome.charAt(0);
+    el('tec-sbname').textContent=u.nome.split(' ')[0];
+    show('sc-tec'); tecGoTo('dash'); updateTecBadges();
+  } else {
+    el('sl-av').textContent=u.nome.charAt(0);
+    el('sl-sbname').textContent=u.nome.split(' ')[0];
+    show('sc-solic'); slGoTo('dash');
+  }
+  toast('Bem-vindo(a), '+u.nome.split(' ')[0]+'! 👋','info');
+}
+function logout(){ currentUser=null; show('sc-landing'); }
+function updateTecBadges(){
+  if(!currentUser) return;
+  const ch=DB.chamados.filter(c=>c.tecnicoId===currentUser.id&&c.status!=='finalizado').length;
+  const nb=DB.notebooks.filter(n=>n.status==='pendente'||n.status==='separacao').length;
+  const bc=el('tec-badge-ch'); const bn=el('tec-badge-nb');
+  if(bc){ bc.textContent=ch||''; bc.style.display=ch?'':'none'; }
+  if(bn){ bn.textContent=nb||''; bn.style.display=nb?'':'none'; }
+}
+
+// ================================================================
+// SOLICITANTE
+// ================================================================
+function slGoTo(pg){
+  setNav('sl',pg);
+  const titles={dash:'Início',novo:'Abrir Chamado',meus:'Meus Chamados',nb:'Solicitar Notebook',nblst:'Minhas Solicitações'};
+  el('sl-title').textContent=titles[pg]||'';
+  if(pg==='dash') slDash();
+  else if(pg==='novo') slNovo();
+  else if(pg==='meus') slMeus();
+  else if(pg==='nb') slNovoNb();
+  else if(pg==='nblst') slNbLst();
+}
+
+function slDash(){
+  const cs=DB.chamados.filter(c=>c.solicitanteId===currentUser.id);
+  const nbs=DB.notebooks.filter(n=>n.solicitanteId===currentUser.id);
+  const cnt=s=>cs.filter(c=>c.status===s).length;
+  const cntNb=s=>nbs.filter(n=>n.status===s).length;
+  el('sl-content').innerHTML=`
+  <div class="alert alert-i mb4">Olá, <b>${currentUser.nome}</b>! Aqui está um resumo dos seus atendimentos.</div>
+  <div class="stats-grid">
+    <div class="stat blue"><div class="stat-ic blue">📋</div><div class="stat-val">${cs.length}</div><div class="stat-lbl">Total de Chamados</div></div>
+    <div class="stat yellow"><div class="stat-ic yellow">⏳</div><div class="stat-val">${cnt('pendente')}</div><div class="stat-lbl">Pendentes</div></div>
+    <div class="stat teal"><div class="stat-ic teal">⚙️</div><div class="stat-val">${cnt('andamento')}</div><div class="stat-lbl">Em Andamento</div></div>
+    <div class="stat green"><div class="stat-ic green">✅</div><div class="stat-val">${cnt('finalizado')}</div><div class="stat-lbl">Finalizados</div></div>
+    <div class="stat purple"><div class="stat-ic purple">💻</div><div class="stat-val">${nbs.length}</div><div class="stat-lbl">Solicit. Notebook</div></div>
+    <div class="stat teal"><div class="stat-ic teal">📦</div><div class="stat-val">${cntNb('entregue')}</div><div class="stat-lbl">Notebooks Entregues</div></div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Chamados Recentes</span><button class="btn btn-ghost btn-sm" onclick="slGoTo('meus')">Ver todos</button></div>
+      <div class="card-body">
+        ${cs.length===0?emptyState('📋','Nenhum chamado aberto ainda',`<button class="btn btn-primary btn-sm mt3" onclick="slGoTo('novo')">+ Abrir Chamado</button>`):`
+        <div class="tl">
+          ${cs.slice(-4).reverse().map(c=>`<div class="tl-item">
+            <div class="tl-dot">${c.prio==='urgente'?'🔴':c.prio==='alta'?'🟠':'⚙️'}</div>
+            <div class="tl-body"><div class="tl-title">${c.titulo}</div><div class="tl-sub"><span class="proto ch">${c.proto}</span> · ${sbCham(c.status)} · ${fdate(c.criadoEm)}</div></div>
+          </div>`).join('')}
+        </div>`}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Ações Rápidas</span></div>
+      <div class="card-body">
+        <button class="btn btn-primary w100 mb3" style="padding:13px" onclick="slGoTo('novo')">🖥️ Abrir Chamado de TI</button>
+        <button class="btn btn-teal w100" style="padding:12px" onclick="slGoTo('nb')">💻 Solicitar Notebook para Sala</button>
+        ${cnt('pendente')>0?`<div class="alert alert-w mt3">⏳ Você tem <b>${cnt('pendente')}</b> chamado(s) aguardando atribuição.</div>`:''}
+        ${nbs.filter(n=>n.status==='rota').length>0?`<div class="alert alert-i mt2">🚚 <b>${nbs.filter(n=>n.status==='rota').length}</b> notebook(s) em rota de entrega!</div>`:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+function slNovo(){
+  el('sl-content').innerHTML=`
+  <div class="card" style="max-width:680px">
+    <div class="card-hd"><span class="card-title">🖥️ Abrir Chamado de TI</span></div>
+    <div class="card-body">
+      <div id="cn-err" class="alert alert-e" style="display:none"></div>
+      <div id="cn-ok" class="alert alert-s" style="display:none"></div>
+      <div class="form-grid mb4">
+        <div class="fg" style="grid-column:1/-1"><label>Título do Chamado *</label><input type="text" id="cn-titulo" class="fc" placeholder="Descreva resumidamente o problema"/></div>
+        <div class="fg"><label>Categoria *</label>
+          <select id="cn-cat" class="fc">
+            <option value="">Selecione...</option>
+            <option>Internet</option><option>Computador não liga</option><option>Impressora</option>
+            <option>Sistema</option><option>Projetor</option><option>Acesso/login</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg"><label>Prioridade *</label>
+          <select id="cn-prio" class="fc">
+            <option value="">Selecione...</option>
+            <option value="baixa">🟢 Baixa</option><option value="media">🟡 Média</option>
+            <option value="alta">🟠 Alta</option><option value="urgente">🔴 Urgente</option>
+          </select>
+        </div>
+        <div class="fg"><label>Local / Setor / Sala *</label><input type="text" id="cn-setor" class="fc" placeholder="Ex: Sala 205, Lab A, Secretaria"/></div>
+        <div class="fg" style="grid-column:1/-1"><label>Descrição Detalhada *</label><textarea id="cn-desc" class="fc" rows="3" placeholder="Descreva o problema com detalhes..."></textarea></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" onclick="submitChamado()">📤 Abrir Chamado</button>
+        <button class="btn btn-ghost" onclick="slGoTo('meus')">Ver Meus Chamados</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function submitChamado(){
+  const titulo=val('cn-titulo').trim(), cat=val('cn-cat'), prio=val('cn-prio'), setor=val('cn-setor').trim(), desc=val('cn-desc').trim();
+  const err=el('cn-err'), ok=el('cn-ok'); err.style.display='none'; ok.style.display='none';
+  if(!titulo||!cat||!prio||!setor||!desc){ err.style.display='flex'; err.textContent='⚠️ Preencha todos os campos obrigatórios.'; return; }
+  const proto=genProto('ch');
+  DB.chamados=[...DB.chamados,{id:uid(),proto,titulo,cat,prio,setor,desc,solicitanteId:currentUser.id,solicitante:currentUser.nome,tecnicoId:null,tecnico:null,status:'pendente',obs:'',criadoEm:now(),atualizadoEm:now()}];
+  ok.style.display='flex'; ok.innerHTML=`✅ Chamado <b>${proto}</b> aberto com sucesso! Nossa equipe irá analisar em breve.`;
+  ['cn-titulo','cn-desc','cn-setor'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  ['cn-cat','cn-prio'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  toast('Chamado '+proto+' aberto!');
+}
+
+function slMeus(){
+  const cs=DB.chamados.filter(c=>c.solicitanteId===currentUser.id).slice().reverse();
+  let filtro='';
+  function render(){
+    const items=filtro?cs.filter(c=>c.status===filtro):cs;
+    el('sl-content').innerHTML=`
+    <div class="sec-hd"><div class="sec-title">Meus Chamados</div><button class="btn btn-primary" onclick="slGoTo('novo')">+ Abrir Chamado</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${['','pendente','andamento','finalizado','cancelado'].map(s=>{
+        const l={'':'Todos','pendente':'Pendentes','andamento':'Em Andamento','finalizado':'Finalizados','cancelado':'Cancelados'};
+        return`<button class="btn btn-sm ${filtro===s?'btn-primary':'btn-ghost'}" onclick="slFiltroMeus('${s}')">${l[s]}</button>`;
+      }).join('')}
+    </div>
+    <div class="card"><div class="card-body">
+    ${items.length===0?emptyState('📋','Nenhum chamado encontrado'):`
+    <div class="tw"><table><thead><tr><th>Protocolo</th><th>Título</th><th>Categoria</th><th>Prioridade</th><th>Setor</th><th>Status</th><th>Técnico</th><th>Data</th><th></th></tr></thead><tbody>
+    ${items.map(c=>`<tr class="${c.prio==='urgente'?'urgent-row':''}">
+      <td><span class="proto ch">${c.proto}</span></td>
+      <td class="bold" style="max-width:180px">${c.titulo}</td>
+      <td><span class="chip">${c.cat}</span></td>
+      <td>${prioBadge(c.prio)}</td>
+      <td class="sm txm">${c.setor}</td>
+      <td>${sbCham(c.status)}</td>
+      <td class="sm">${c.tecnico||'<span class="txm">—</span>'}</td>
+      <td class="sm txm">${fdate(c.criadoEm)}</td>
+      <td><button class="btn btn-ghost btn-xs" onclick="verChamado('${c.id}')">👁</button></td>
+    </tr>`).join('')}
+    </tbody></table></div>`}
+    </div></div>`;
+  }
+  window.slFiltroMeus=function(s){ filtro=s; render(); }
+  render();
+}
+
+function slNovoNb(){
+  el('sl-content').innerHTML=`
+  <div class="card" style="max-width:640px">
+    <div class="card-hd"><span class="card-title">💻 Solicitar Notebooks para Sala</span></div>
+    <div class="card-body">
+      <div class="alert alert-i mb4">Os notebooks serão entregues na sala no horário solicitado. Acompanhe o status em "Minhas Solicitações".</div>
+      <div id="nb-err" class="alert alert-e" style="display:none"></div>
+      <div id="nb-ok" class="alert alert-s" style="display:none"></div>
+      <div class="form-grid mb4">
+        <div class="fg"><label>Sala *</label><input type="text" id="nb-sala" class="fc" placeholder="Ex: Sala 205"/></div>
+        <div class="fg"><label>Turma *</label><input type="text" id="nb-turma" class="fc" placeholder="Ex: TI-2024A"/></div>
+        <div class="fg"><label>Data *</label><input type="date" id="nb-data" class="fc" min="${today()}"/></div>
+        <div class="fg"><label>Horário *</label><input type="time" id="nb-hora" class="fc"/></div>
+        <div class="fg"><label>Quantidade *</label><input type="number" id="nb-qtd" class="fc" min="1" max="40" placeholder="Ex: 30"/></div>
+        <div class="fg" style="grid-column:1/-1"><label>Observações</label><textarea id="nb-obs" class="fc" rows="2" placeholder="Ex: Trazer carregadores, notebooks com software X instalado..."></textarea></div>
+      </div>
+      <button class="btn btn-teal" onclick="submitNb()">📤 Solicitar Notebooks</button>
+    </div>
+  </div>`;
+}
+
+function submitNb(){
+  const sala=val('nb-sala').trim(), turma=val('nb-turma').trim(), data=val('nb-data'), hora=val('nb-hora'), qtd=val('nb-qtd');
+  const err=el('nb-err'), ok=el('nb-ok'); err.style.display='none'; ok.style.display='none';
+  if(!sala||!turma||!data||!hora||!qtd){ err.style.display='flex'; err.textContent='⚠️ Preencha todos os campos obrigatórios.'; return; }
+  if(Number(qtd)<1||Number(qtd)>40){ err.style.display='flex'; err.textContent='⚠️ Quantidade deve ser entre 1 e 40.'; return; }
+  const proto=genProto('nb');
+  DB.notebooks=[...DB.notebooks,{id:uid(),proto,solicitanteId:currentUser.id,solicitante:currentUser.nome,sala,turma,data,horario:hora,qtd:Number(qtd),obs:val('nb-obs'),status:'pendente',criadoEm:now()}];
+  ok.style.display='flex'; ok.innerHTML=`✅ Solicitação <b>${proto}</b> enviada! Acompanhe o status em "Minhas Solicitações".`;
+  ['nb-sala','nb-turma','nb-data','nb-hora','nb-qtd','nb-obs'].forEach(id=>{ if(el(id)) el(id).value=''; });
+  toast('Solicitação '+proto+' enviada!');
+}
+
+function slNbLst(){
+  const nbs=DB.notebooks.filter(n=>n.solicitanteId===currentUser.id).slice().reverse();
+  el('sl-content').innerHTML=`
+  <div class="sec-hd"><div class="sec-title">Minhas Solicitações de Notebook</div><button class="btn btn-teal" onclick="slGoTo('nb')">+ Nova Solicitação</button></div>
+  <div class="card"><div class="card-body">
+  ${nbs.length===0?emptyState('💻','Nenhuma solicitação de notebook'):`
+  <div class="tw"><table><thead><tr><th>Protocolo</th><th>Sala</th><th>Turma</th><th>Data</th><th>Horário</th><th>Qtd</th><th>Status</th><th></th></tr></thead><tbody>
+  ${nbs.map(n=>`<tr>
+    <td><span class="proto nb">${n.proto}</span></td>
+    <td class="bold">${n.sala}</td><td>${n.turma}</td>
+    <td>${fdate(n.data)}</td><td>${n.horario}</td>
+    <td class="bold">${n.qtd}</td>
+    <td>${sbNb(n.status)}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="verNb('${n.id}')">👁</button></td>
+  </tr>`).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+// ================================================================
+// TÉCNICO
+// ================================================================
+function tecGoTo(pg){
+  setNav('tec',pg);
+  const titles={dash:'Dashboard',atrib:'Chamados Atribuídos',todos:'Todos os Chamados',nb:'Solicitações de Notebook'};
+  el('tec-title').textContent=titles[pg]||'';
+  if(pg==='dash') tecDash();
+  else if(pg==='atrib') tecAtrib();
+  else if(pg==='todos') tecTodos();
+  else if(pg==='nb') tecNb();
+}
+
+function tecDash(){
+  const meus=DB.chamados.filter(c=>c.tecnicoId===currentUser.id);
+  const todos=DB.chamados;
+  const nbs=DB.notebooks;
+  const cnt=s=>meus.filter(c=>c.status===s).length;
+  const cntNb=s=>nbs.filter(n=>n.status===s).length;
+
+  const chartData=[
+    {l:'Pendente',v:cnt('pendente'),c:'#d97706'},
+    {l:'Andamento',v:cnt('andamento'),c:'#2563eb'},
+    {l:'Finalizado',v:cnt('finalizado'),c:'#16a34a'},
+  ];
+  const maxV=Math.max(...chartData.map(d=>d.v),1);
+
+  const urgentes=meus.filter(c=>c.prio==='urgente'&&c.status!=='finalizado');
+
+  el('tec-content').innerHTML=`
+  ${urgentes.length>0?`<div class="alert alert-e mb4">🚨 Você tem <b>${urgentes.length}</b> chamado(s) URGENTE(s) aguardando! <button class="btn btn-danger btn-sm" onclick="tecGoTo('atrib')">Ver agora</button></div>`:''}
+  <div class="stats-grid">
+    <div class="stat blue"><div class="stat-ic blue">📋</div><div class="stat-val">${meus.length}</div><div class="stat-lbl">Meus Chamados</div></div>
+    <div class="stat yellow"><div class="stat-ic yellow">⏳</div><div class="stat-val">${cnt('pendente')}</div><div class="stat-lbl">Pendentes</div></div>
+    <div class="stat teal"><div class="stat-ic teal">⚙️</div><div class="stat-val">${cnt('andamento')}</div><div class="stat-lbl">Em Andamento</div></div>
+    <div class="stat green"><div class="stat-ic green">✅</div><div class="stat-val">${cnt('finalizado')}</div><div class="stat-lbl">Finalizados</div></div>
+    <div class="stat purple"><div class="stat-ic purple">💻</div><div class="stat-val">${cntNb('pendente')}</div><div class="stat-lbl">Notebooks Pend.</div></div>
+    <div class="stat teal"><div class="stat-ic teal">📦</div><div class="stat-val">${cntNb('entregue')}</div><div class="stat-lbl">Notebooks Entregues</div></div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Distribuição dos Meus Chamados</span></div>
+      <div class="card-body">
+        <div class="mini-chart">
+          ${chartData.map(d=>`<div class="mc-bar" style="background:${d.c};height:${Math.max(d.v/maxV*100,5)}%" data-v="${d.l}: ${d.v}" title="${d.l}: ${d.v}"></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+          ${chartData.map(d=>`<div class="flex items-center gap2 sm"><div style="width:10px;height:10px;background:${d.c};border-radius:2px;flex-shrink:0"></div><span class="txm">${d.l} (${d.v})</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Próximos Atendimentos</span><button class="btn btn-ghost btn-sm" onclick="tecGoTo('atrib')">Ver todos</button></div>
+      <div class="card-body">
+        ${meus.filter(c=>c.status!=='finalizado').length===0?emptyState('✅','Todos os chamados finalizados!'):`
+        <div class="tl">
+          ${meus.filter(c=>c.status!=='finalizado').slice(0,4).map(c=>`<div class="tl-item">
+            <div class="tl-dot">${c.prio==='urgente'?'🔴':c.prio==='alta'?'🟠':'🔵'}</div>
+            <div class="tl-body">
+              <div class="tl-title">${c.titulo} ${c.prio==='urgente'?'<span class="tag-urgente">URGENTE</span>':''}</div>
+              <div class="tl-sub"><span class="proto ch">${c.proto}</span> · ${c.solicitante} · ${sbCham(c.status)}</div>
+            </div>
+          </div>`).join('')}
+        </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function tecAtrib(){
+  const cs=DB.chamados.filter(c=>c.tecnicoId===currentUser.id).slice().reverse();
+  let filtro='';
+  function render(){
+    const items=filtro?cs.filter(c=>c.status===filtro):cs;
+    el('tec-content').innerHTML=`
+    <div class="sec-hd"><div class="sec-title">Chamados Atribuídos a Mim</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${['','pendente','andamento','finalizado'].map(s=>{
+        const l={'':'Todos','pendente':'Pendentes','andamento':'Em Andamento','finalizado':'Finalizados'};
+        return`<button class="btn btn-sm ${filtro===s?'btn-primary':'btn-ghost'}" onclick="tecFiltroAtrib('${s}')">${l[s]}</button>`;
+      }).join('')}
+    </div>
+    <div class="card"><div class="card-body">
+    ${items.length===0?emptyState('📋','Nenhum chamado atribuído'):`
+    <div class="tw"><table><thead><tr><th>Protocolo</th><th>Título</th><th>Solicitante</th><th>Setor</th><th>Categoria</th><th>Prioridade</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>
+    ${items.map(c=>`<tr class="${c.prio==='urgente'?'urgent-row':''}">
+      <td><span class="proto ch">${c.proto}</span></td>
+      <td class="bold" style="max-width:160px">${c.titulo} ${c.prio==='urgente'?'<span class="tag-urgente">!</span>':''}</td>
+      <td class="sm">${c.solicitante}</td>
+      <td class="sm txm">${c.setor}</td>
+      <td><span class="chip">${c.cat}</span></td>
+      <td>${prioBadge(c.prio)}</td>
+      <td>${sbCham(c.status)}</td>
+      <td class="sm txm">${fdate(c.criadoEm)}</td>
+      <td style="white-space:nowrap">
+        ${c.status==='pendente'?`<button class="btn btn-warn btn-xs" onclick="tecStatus('${c.id}','andamento')">▶ Iniciar</button>`:''}
+        ${c.status==='andamento'?`<button class="btn btn-success btn-xs" onclick="tecStatus('${c.id}','finalizado')">✓ Finalizar</button>`:''}
+        <button class="btn btn-ghost btn-xs" onclick="tecObs('${c.id}')">📝 Obs</button>
+        <button class="btn btn-ghost btn-xs" onclick="verChamado('${c.id}')">👁</button>
+      </td>
+    </tr>`).join('')}
+    </tbody></table></div>`}
+    </div></div>`;
+  }
+  window.tecFiltroAtrib=function(s){ filtro=s; render(); }
+  render();
+}
+
+function tecTodos(){
+  const cs=DB.chamados.slice().reverse();
+  el('tec-content').innerHTML=`
+  <div class="sec-hd"><div class="sec-title">Todos os Chamados</div></div>
+  <div class="card"><div class="card-body">
+  ${cs.length===0?emptyState('📋','Nenhum chamado no sistema'):`
+  <div class="tw"><table><thead><tr><th>Protocolo</th><th>Título</th><th>Solicitante</th><th>Categoria</th><th>Prioridade</th><th>Técnico</th><th>Status</th><th>Data</th><th></th></tr></thead><tbody>
+  ${cs.map(c=>`<tr class="${c.prio==='urgente'?'urgent-row':''}">
+    <td><span class="proto ch">${c.proto}</span></td>
+    <td style="max-width:150px">${c.titulo}</td>
+    <td class="sm">${c.solicitante}</td>
+    <td><span class="chip">${c.cat}</span></td>
+    <td>${prioBadge(c.prio)}</td>
+    <td class="sm">${c.tecnico||'<span class="txm">Sem atribuição</span>'}</td>
+    <td>${sbCham(c.status)}</td>
+    <td class="sm txm">${fdate(c.criadoEm)}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="verChamado('${c.id}')">👁</button></td>
+  </tr>`).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+function tecNb(){
+  const nbs=DB.notebooks.slice().reverse();
+  el('tec-content').innerHTML=`
+  <div class="sec-hd"><div class="sec-title">Solicitações de Notebook</div></div>
+  <div class="card"><div class="card-body">
+  ${nbs.length===0?emptyState('💻','Nenhuma solicitação'):`
+  <div class="tw"><table><thead><tr><th>Protocolo</th><th>Solicitante</th><th>Sala</th><th>Turma</th><th>Data</th><th>Horário</th><th>Qtd</th><th>Status</th><th>Ações</th></tr></thead><tbody>
+  ${nbs.map(n=>`<tr>
+    <td><span class="proto nb">${n.proto}</span></td>
+    <td class="sm">${n.solicitante}</td>
+    <td class="bold">${n.sala}</td>
+    <td>${n.turma}</td>
+    <td>${fdate(n.data)}</td>
+    <td>${n.horario}</td>
+    <td class="bold">${n.qtd}</td>
+    <td>${sbNb(n.status)}</td>
+    <td style="white-space:nowrap">
+      ${n.status==='pendente'?`<button class="btn btn-purple btn-xs" onclick="tecNbStatus('${n.id}','separacao')">📦 Separar</button>`:''}
+      ${n.status==='separacao'?`<button class="btn btn-warn btn-xs" onclick="tecNbStatus('${n.id}','rota')">🚚 Rota</button>`:''}
+      ${n.status==='rota'?`<button class="btn btn-success btn-xs" onclick="tecNbStatus('${n.id}','entregue')">✓ Entregue</button>`:''}
+      <button class="btn btn-ghost btn-xs" onclick="verNb('${n.id}')">👁</button>
+    </td>
+  </tr>`).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+function tecStatus(id, st){
+  const labels={andamento:'Iniciar atendimento',finalizado:'Finalizar chamado'};
+  if(!confirm(labels[st]+'?')) return;
+  DB.chamados=DB.chamados.map(c=>c.id===id?{...c,status:st,atualizadoEm:now()}:c);
+  toast(labels[st]+' — OK!');
+  updateTecBadges();
+  tecAtrib();
+}
+
+function tecNbStatus(id, st){
+  const labels={separacao:'Colocar em separação',rota:'Sair em rota de entrega',entregue:'Confirmar entrega'};
+  if(!confirm(labels[st]+'?')) return;
+  DB.notebooks=DB.notebooks.map(n=>n.id===id?{...n,status:st,entregueEm:st==='entregue'?now():n.entregueEm}:n);
+  toast(labels[st]+' — OK!');
+  updateTecBadges();
+  tecNb();
+}
+
+function tecObs(id){
+  const c=DB.chamados.find(x=>x.id===id);
+  if(!c) return;
+  openModal('Observação Técnica — '+c.proto,`
+    <div class="alert alert-w mb4">📝 Registre aqui detalhes técnicos do atendimento (visível apenas para técnicos e admin).</div>
+    <div class="fg mb4"><label>Observação / Diagnóstico</label>
+      <textarea id="obs-txt" class="fc" rows="4" placeholder="Ex: Cabo de rede danificado, substituído. Aguardando peça...">${c.obs||''}</textarea>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarObs('${id}')">💾 Salvar</button>
+    </div>
+  `);
+}
+
+function salvarObs(id){
+  const obs=val('obs-txt');
+  DB.chamados=DB.chamados.map(c=>c.id===id?{...c,obs,atualizadoEm:now()}:c);
+  closeModal(); toast('Observação salva!');
+}
+
+// ================================================================
+// ADMIN
+// ================================================================
+function admGoTo(pg){
+  setNav('adm',pg);
+  const titles={dash:'Dashboard',solic:'Solicitantes',tec:'Técnicos',cham:'Todos os Chamados',nb:'Solicitações de Notebook'};
+  el('adm-title').textContent=titles[pg]||'';
+  if(pg==='dash') admDash();
+  else if(pg==='solic') admUsers('solic');
+  else if(pg==='tec') admUsers('tecnico');
+  else if(pg==='cham') admCham();
+  else if(pg==='nb') admNb();
+}
+
+function admDash(){
+  const cs=DB.chamados, nbs=DB.notebooks;
+  const users=DB.users;
+  const cnt=s=>cs.filter(c=>c.status===s).length;
+  const cntNb=s=>nbs.filter(n=>n.status===s).length;
+
+  const chartData=[
+    {l:'Pendentes',v:cnt('pendente'),c:'#d97706'},
+    {l:'Andamento',v:cnt('andamento'),c:'#2563eb'},
+    {l:'Finalizados',v:cnt('finalizado'),c:'#16a34a'},
+    {l:'Cancelados',v:cnt('cancelado'),c:'#dc2626'},
+  ];
+  const maxV=Math.max(...chartData.map(d=>d.v),1);
+
+  el('adm-content').innerHTML=`
+  <div class="stats-grid">
+    <div class="stat blue"><div class="stat-ic blue">💼</div><div class="stat-val">${users.filter(u=>u.tipo==='solic').length}</div><div class="stat-lbl">Solicitantes</div></div>
+    <div class="stat teal"><div class="stat-ic teal">🔧</div><div class="stat-val">${users.filter(u=>u.tipo==='tecnico').length}</div><div class="stat-lbl">Técnicos</div></div>
+    <div class="stat yellow"><div class="stat-ic yellow">⏳</div><div class="stat-val">${cnt('pendente')}</div><div class="stat-lbl">Chamados Pendentes</div></div>
+    <div class="stat blue"><div class="stat-ic blue">⚙️</div><div class="stat-val">${cnt('andamento')}</div><div class="stat-lbl">Em Andamento</div></div>
+    <div class="stat green"><div class="stat-ic green">✅</div><div class="stat-val">${cnt('finalizado')}</div><div class="stat-lbl">Finalizados</div></div>
+    <div class="stat rose"><div class="stat-ic rose">📋</div><div class="stat-val">${cs.length}</div><div class="stat-lbl">Total de Chamados</div></div>
+    <div class="stat purple"><div class="stat-ic purple">💻</div><div class="stat-val">${cntNb('pendente')}</div><div class="stat-lbl">Notebooks Pendentes</div></div>
+    <div class="stat teal"><div class="stat-ic teal">📦</div><div class="stat-val">${cntNb('entregue')}</div><div class="stat-lbl">Notebooks Entregues</div></div>
+  </div>
+  <div class="grid2" style="align-items:start">
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Status dos Chamados</span></div>
+      <div class="card-body">
+        <div class="mini-chart">
+          ${chartData.map(d=>`<div class="mc-bar" style="background:${d.c};height:${Math.max(d.v/maxV*100,5)}%" data-v="${d.l}: ${d.v}" title="${d.l}: ${d.v}"></div>`).join('')}
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px">
+          ${chartData.map(d=>`<div class="flex items-center gap2 sm"><div style="width:10px;height:10px;background:${d.c};border-radius:2px;flex-shrink:0"></div><span class="txm">${d.l} (${d.v})</span></div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><span class="card-title">Chamados Sem Atribuição</span><button class="btn btn-ghost btn-sm" onclick="admGoTo('cham')">Ver todos</button></div>
+      <div class="card-body">
+        ${cs.filter(c=>!c.tecnicoId&&c.status!=='finalizado').length===0?`<div class="empty"><div class="ei">✅</div><p>Todos os chamados estão atribuídos</p></div>`:`
+        <div class="tl">
+          ${cs.filter(c=>!c.tecnicoId&&c.status!=='finalizado').slice(0,4).map(c=>`<div class="tl-item">
+            <div class="tl-dot">${c.prio==='urgente'?'🔴':'🟡'}</div>
+            <div class="tl-body">
+              <div class="tl-title">${c.titulo} ${c.prio==='urgente'?'<span class="tag-urgente">URGENTE</span>':''}</div>
+              <div class="tl-sub"><span class="proto ch">${c.proto}</span> · ${c.solicitante} · ${prioBadge(c.prio)}</div>
+              <button class="btn btn-warn btn-xs mt2" onclick="admAtribuir('${c.id}')">⚡ Atribuir Técnico</button>
+            </div>
+          </div>`).join('')}
+        </div>`}
+      </div>
+    </div>
+  </div>`;
+}
+
+function admUsers(tipo){
+  const users=DB.users.filter(u=>u.tipo===tipo);
+  const tipoLabel=tipo==='solic'?'Solicitante':'Técnico';
+  el('adm-content').innerHTML=`
+  <div class="sec-hd"><div class="sec-title">${tipo==='solic'?'Solicitantes':'Técnicos'}</div>
+    <button class="btn btn-primary" onclick="admNovoUser('${tipo}')">+ Cadastrar ${tipoLabel}</button>
+  </div>
+  <div class="card"><div class="card-body">
+  ${users.length===0?emptyState(tipo==='solic'?'💼':'🔧',`Nenhum ${tipoLabel.toLowerCase()} cadastrado`):`
+  <div class="tw"><table><thead><tr><th>Nome</th><th>Usuário</th><th>Setor</th><th>Chamados</th><th>Ações</th></tr></thead><tbody>
+  ${users.map(u=>{
+    const ncham=DB.chamados.filter(c=>(tipo==='solic'?c.solicitanteId:c.tecnicoId)===u.id).length;
+    return`<tr>
+      <td><div class="flex items-center gap2"><div style="width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,${tipo==='solic'?'#2563eb,#3b82f6':'#0d9488,#14b8a6'});display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0">${u.nome.charAt(0)}</div><span class="bold">${u.nome}</span></div></td>
+      <td><span class="chip">${u.user}</span></td>
+      <td class="sm txm">${u.setor||'—'}</td>
+      <td><span class="badge b-conf">${ncham}</span></td>
+      <td><button class="btn btn-ghost btn-xs" onclick="admEditUser('${u.id}')">✏️</button> <button class="btn btn-danger btn-xs" onclick="admDelUser('${u.id}')">🗑️</button></td>
+    </tr>`;
+  }).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+function admNovoUser(tipo){
+  const tipoLabel=tipo==='solic'?'Solicitante':'Técnico';
+  openModal('Cadastrar '+tipoLabel,`
+    <div id="uu-err" class="alert alert-e" style="display:none"></div>
+    <div class="form-grid mb4">
+      <div class="fg" style="grid-column:1/-1"><label>Nome Completo *</label><input type="text" id="uu-nome" class="fc" placeholder="Nome completo"/></div>
+      <div class="fg"><label>Usuário (login) *</label><input type="text" id="uu-user" class="fc" placeholder="Ex: prof3"/></div>
+      <div class="fg"><label>Senha inicial *</label><input type="text" id="uu-senha" class="fc" placeholder="Senha inicial"/></div>
+      <div class="fg"><label>Setor</label><input type="text" id="uu-setor" class="fc" placeholder="Ex: Sala 201"/></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="admSaveUser('','${tipo}')">💾 Cadastrar</button>
+    </div>
+  `);
+}
+
+function admEditUser(id){
+  const u=DB.users.find(x=>x.id===id);
+  if(!u) return;
+  openModal('Editar — '+u.nome,`
+    <div id="uu-err" class="alert alert-e" style="display:none"></div>
+    <div class="form-grid mb4">
+      <div class="fg" style="grid-column:1/-1"><label>Nome Completo *</label><input type="text" id="uu-nome" class="fc" value="${u.nome}"/></div>
+      <div class="fg"><label>Usuário (login) *</label><input type="text" id="uu-user" class="fc" value="${u.user}"/></div>
+      <div class="fg"><label>Nova Senha</label><input type="text" id="uu-senha" class="fc" placeholder="Deixe em branco para não alterar"/></div>
+      <div class="fg"><label>Setor</label><input type="text" id="uu-setor" class="fc" value="${u.setor||''}"/></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="admSaveUser('${id}','${u.tipo}')">💾 Salvar</button>
+    </div>
+  `);
+}
+
+function admSaveUser(id, tipo){
+  const nome=val('uu-nome').trim(), user=val('uu-user').trim(), senha=val('uu-senha').trim(), setor=val('uu-setor').trim();
+  const err=el('uu-err'); err.style.display='none';
+  if(!nome||!user){ err.style.display='flex'; err.textContent='⚠️ Nome e usuário são obrigatórios.'; return; }
+  if(!id&&!senha){ err.style.display='flex'; err.textContent='⚠️ Informe a senha inicial.'; return; }
+  if(DB.users.find(u=>u.user===user&&u.id!==id)){ err.style.display='flex'; err.textContent='⚠️ Este usuário já existe.'; return; }
+  if(id){
+    DB.users=DB.users.map(u=>u.id===id?{...u,nome,user,setor,...(senha?{senha}:{})}:u);
+  } else {
+    DB.users=[...DB.users,{id:uid(),tipo,user,senha,nome,setor}];
+  }
+  closeModal(); toast(id?'Usuário atualizado!':'Usuário cadastrado!');
+  admUsers(tipo);
+}
+
+function admDelUser(id){
+  const u=DB.users.find(x=>x.id===id);
+  if(!confirm(`Excluir ${u?.nome}?`)) return;
+  DB.users=DB.users.filter(x=>x.id!==id);
+  toast('Usuário excluído.','err');
+  admUsers(u.tipo);
+}
+
+function admCham(){
+  let filtro='', busca='';
+  function render(){
+    let cs=DB.chamados.slice().reverse();
+    if(filtro) cs=cs.filter(c=>c.status===filtro);
+    if(busca) cs=cs.filter(c=>c.titulo.toLowerCase().includes(busca)||c.proto.toLowerCase().includes(busca)||c.solicitante.toLowerCase().includes(busca));
+    el('adm-content').innerHTML=`
+    <div class="sec-hd"><div class="sec-title">Todos os Chamados</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+      ${['','pendente','andamento','finalizado','cancelado'].map(s=>{
+        const l={'':'Todos','pendente':'Pendentes','andamento':'Em Andamento','finalizado':'Finalizados','cancelado':'Cancelados'};
+        return`<button class="btn btn-sm ${filtro===s?'btn-primary':'btn-ghost'}" onclick="admFiltroCham('${s}')">${l[s]}</button>`;
+      }).join('')}
+      <input type="text" class="fc" style="max-width:220px;padding:7px 11px" placeholder="🔍 Buscar por título, protocolo..." oninput="admBuscaCham(this.value)" value="${busca}"/>
+    </div>
+    <div class="card"><div class="card-body">
+    ${cs.length===0?emptyState('📋','Nenhum chamado encontrado'):`
+    <div class="tw"><table><thead><tr><th>Protocolo</th><th>Título</th><th>Solicitante</th><th>Setor</th><th>Cat.</th><th>Prioridade</th><th>Técnico</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead><tbody>
+    ${cs.map(c=>`<tr class="${c.prio==='urgente'?'urgent-row':''}">
+      <td><span class="proto ch">${c.proto}</span></td>
+      <td class="bold" style="max-width:150px">${c.titulo} ${c.prio==='urgente'?'<span class="tag-urgente">!</span>':''}</td>
+      <td class="sm">${c.solicitante}</td>
+      <td class="sm txm">${c.setor}</td>
+      <td><span class="chip" style="font-size:10.5px">${c.cat}</span></td>
+      <td>${prioBadge(c.prio)}</td>
+      <td class="sm">${c.tecnico||'<button class="btn btn-warn btn-xs" onclick="admAtribuirCham(\''+c.id+'\')">⚡ Atribuir</button>'}</td>
+      <td>${sbCham(c.status)}</td>
+      <td class="sm txm">${fdate(c.criadoEm)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" onclick="verChamado('${c.id}')">👁</button>
+        <button class="btn btn-ghost btn-xs" onclick="admAtribuirCham('${c.id}')">⚡</button>
+        ${c.status!=='finalizado'?`<button class="btn btn-danger btn-xs" onclick="admCancelar('${c.id}')">✗</button>`:''}
+      </td>
+    </tr>`).join('')}
+    </tbody></table></div>`}
+    </div></div>`;
+  }
+  window.admFiltroCham=function(s){ filtro=s; render(); }
+  window.admBuscaCham=function(s){ busca=s.toLowerCase(); render(); }
+  render();
+}
+
+function admAtribuir(id){ admAtribuirCham(id); }
+function admAtribuirCham(id){
+  const c=DB.chamados.find(x=>x.id===id);
+  if(!c) return;
+  const tecnicos=DB.users.filter(u=>u.tipo==='tecnico');
+  openModal('Atribuir Técnico — '+c.proto,`
+    <div class="alert alert-i mb4">Chamado: <b>${c.titulo}</b><br>Solicitante: ${c.solicitante} · Prioridade: ${c.prio}</div>
+    <div class="fg mb4"><label>Selecione o Técnico *</label>
+      <select id="at-tec" class="fc">
+        <option value="">Selecione...</option>
+        ${tecnicos.map(t=>`<option value="${t.id}" data-nome="${t.nome}"${t.id===c.tecnicoId?' selected':''}>${t.nome}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmarAtribuicao('${id}')">⚡ Atribuir</button>
+    </div>
+  `);
+}
+
+function confirmarAtribuicao(cid){
+  const sel=el('at-tec'); if(!sel||!sel.value){ toast('Selecione um técnico.','err'); return; }
+  const tec=DB.users.find(u=>u.id===sel.value);
+  DB.chamados=DB.chamados.map(c=>c.id===cid?{...c,tecnicoId:tec.id,tecnico:tec.nome,status:c.status==='pendente'?'pendente':c.status,atualizadoEm:now()}:c);
+  closeModal(); toast('Chamado atribuído a '+tec.nome+'!');
+  admDash();
+}
+
+function admCancelar(id){
+  if(!confirm('Cancelar este chamado?')) return;
+  DB.chamados=DB.chamados.map(c=>c.id===id?{...c,status:'cancelado',atualizadoEm:now()}:c);
+  toast('Chamado cancelado.','err'); admCham();
+}
+
+function admNb(){
+  const nbs=DB.notebooks.slice().reverse();
+  el('adm-content').innerHTML=`
+  <div class="sec-hd"><div class="sec-title">Solicitações de Notebook</div></div>
+  <div class="card"><div class="card-body">
+  ${nbs.length===0?emptyState('💻','Nenhuma solicitação de notebook'):`
+  <div class="tw"><table><thead><tr><th>Protocolo</th><th>Solicitante</th><th>Sala</th><th>Turma</th><th>Data</th><th>Horário</th><th>Qtd</th><th>Status</th><th>Entregue em</th><th></th></tr></thead><tbody>
+  ${nbs.map(n=>`<tr>
+    <td><span class="proto nb">${n.proto}</span></td>
+    <td class="sm">${n.solicitante}</td>
+    <td class="bold">${n.sala}</td><td>${n.turma}</td>
+    <td>${fdate(n.data)}</td><td>${n.horario}</td>
+    <td class="bold">${n.qtd}</td>
+    <td>${sbNb(n.status)}</td>
+    <td class="sm txm">${n.entregueEm?fdthr(n.entregueEm):'—'}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="verNb('${n.id}')">👁</button></td>
+  </tr>`).join('')}
+  </tbody></table></div>`}
+  </div></div>`;
+}
+
+// ================================================================
+// SHARED — VER DETALHES
+// ================================================================
+function verChamado(id){
+  const c=DB.chamados.find(x=>x.id===id);
+  if(!c) return;
+  const stepsDone={pendente:1,andamento:2,finalizado:3,cancelado:1};
+  const step=stepsDone[c.status]||1;
+  openModal('Chamado '+c.proto,`
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px">
+      <span class="proto ch" style="font-size:14px">${c.proto}</span>
+      ${sbCham(c.status)} ${prioBadge(c.prio)}
+      ${c.prio==='urgente'?'<span class="tag-urgente">URGENTE</span>':''}
+    </div>
+    <div class="nb-progress mb4">
+      <div class="nb-step ${step>=1?'done':''}">⏳ Pendente</div>
+      <div class="nb-step ${step===2?'current':step>=2?'done':''}">⚙️ Andamento</div>
+      <div class="nb-step ${step>=3?'done':''}">✅ Finalizado</div>
+    </div>
+    <div class="form-grid mb4">
+      <div class="fg" style="grid-column:1/-1"><label>Título</label><input class="fc fc-readonly" readonly value="${c.titulo}"/></div>
+      <div class="fg"><label>Categoria</label><input class="fc fc-readonly" readonly value="${c.cat}"/></div>
+      <div class="fg"><label>Local / Setor</label><input class="fc fc-readonly" readonly value="${c.setor}"/></div>
+      <div class="fg"><label>Solicitante</label><input class="fc fc-readonly" readonly value="${c.solicitante}"/></div>
+      <div class="fg"><label>Técnico Responsável</label><input class="fc fc-readonly" readonly value="${c.tecnico||'Sem atribuição'}"/></div>
+      <div class="fg"><label>Aberto em</label><input class="fc fc-readonly" readonly value="${fdthr(c.criadoEm)}"/></div>
+      <div class="fg"><label>Última Atualização</label><input class="fc fc-readonly" readonly value="${fdthr(c.atualizadoEm)}"/></div>
+      <div class="fg" style="grid-column:1/-1"><label>Descrição</label><textarea class="fc fc-readonly" readonly rows="3">${c.desc}</textarea></div>
+      ${c.obs?`<div class="fg" style="grid-column:1/-1"><label>Observação Técnica</label><textarea class="fc" readonly rows="2">${c.obs}</textarea></div>`:''}
+    </div>
+    <button class="btn btn-ghost w100" onclick="closeModal()">Fechar</button>
+  `);
+}
+
+window.verNb=function(id){
+  const n=DB.notebooks.find(x=>x.id===id);
+  if(!n) return;
+  const steps=['pendente','separacao','rota','entregue'];
+  const si=steps.indexOf(n.status);
+  openModal('Solicitação '+n.proto,`
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+      <span class="proto nb" style="font-size:14px">${n.proto}</span>${sbNb(n.status)}
+    </div>
+    <div class="nb-progress mb4">
+      <div class="nb-step ${si>=0?'done':''}">⏳ Pendente</div>
+      <div class="nb-step ${si===1?'current':si>1?'done':''}">📦 Separação</div>
+      <div class="nb-step ${si===2?'current':si>2?'done':''}">🚚 Em Rota</div>
+      <div class="nb-step ${si>=3?'done':''}">✅ Entregue</div>
+    </div>
+    <div class="form-grid mb4">
+      <div class="fg"><label>Sala</label><input class="fc fc-readonly" readonly value="${n.sala}"/></div>
+      <div class="fg"><label>Turma</label><input class="fc fc-readonly" readonly value="${n.turma}"/></div>
+      <div class="fg"><label>Data</label><input class="fc fc-readonly" readonly value="${fdate(n.data)}"/></div>
+      <div class="fg"><label>Horário</label><input class="fc fc-readonly" readonly value="${n.horario}"/></div>
+      <div class="fg"><label>Quantidade</label><input class="fc fc-readonly" readonly value="${n.qtd} notebooks"/></div>
+      <div class="fg"><label>Solicitante</label><input class="fc fc-readonly" readonly value="${n.solicitante}"/></div>
+      ${n.obs?`<div class="fg" style="grid-column:1/-1"><label>Observações</label><textarea class="fc fc-readonly" readonly rows="2">${n.obs}</textarea></div>`:''}
+      ${n.entregueEm?`<div class="fg" style="grid-column:1/-1"><label>Entregue em</label><input class="fc fc-readonly" readonly value="${fdthr(n.entregueEm)}"/></div>`:''}
+    </div>
+    <button class="btn btn-ghost w100" onclick="closeModal()">Fechar</button>
+  `);
+};
+
+// ================================================================
+// INIT
+// ================================================================
+applyTheme();
+seedData();
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('sc-login').classList.contains('active')) doLogin();
+});
+</script>
+</body>
+</html>
